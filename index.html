@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 跨平台社群行銷貼文生成系統</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-muted: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #18181b;
+      --text-muted: #71717a;
+      --accent: #18181b;
+      --accent-hover: #27272a;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --ok: #15803d;
+      --radius: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .conn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+
+    .conn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .conn-dot.offline { background: var(--danger); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    .upload-zone {
+      position: relative;
+      border: 1px dashed var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg);
+      min-height: 148px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      overflow: hidden;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent);
+      background: var(--surface-muted);
+    }
+
+    .upload-zone img {
+      max-height: 185px;
+      max-width: 100%;
+      border-radius: 4px;
+      object-fit: contain;
+    }
+
+    .upload-placeholder {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .upload-remove {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(24, 24, 27, 0.82);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 9px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--surface-muted);
+      border-color: var(--border-strong);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      flex: 1;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      font-size: 0.8rem;
+      padding: 5px 10px;
+    }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      background: var(--bg);
+    }
+
+    summary {
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      color: var(--text);
+    }
+
+    details[open] summary {
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .examples {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .examples-title {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .example-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      background: var(--surface-muted);
+      border-color: var(--border-strong);
+    }
+
+    .status-bar {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status-bar.error {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: #fecaca;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      background: transparent;
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .meta-text {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .output-area {
+      min-height: 290px;
+      font-size: 0.93rem;
+      background: var(--bg);
+    }
+
+    .sub-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.88rem;
+    }
+
+    .sub-box-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    pre.code-block {
+      margin: 0;
+      padding: 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      overflow-x: auto;
+      max-height: 390px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .markdown-box {
+      padding: 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      min-height: 240px;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .export-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .inline-row {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .inline-row { grid-template-columns: 1fr; }
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border: 2px solid var(--border-strong);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 6px;
+      vertical-align: -2px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>AI 跨平台社群行銷貼文生成系統</h1>
+        <p>資深企劃 AI 小編發文器 · 打開即用（免後端・免 API Key）· 看圖構思 · JSON 結構化驗證</p>
+      </div>
+      <div class="conn-badge" id="connBadge">
+        <span class="conn-dot" id="connDot"></span>
+        <span id="connText">即時引擎已就緒（免後端・免金鑰）</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- 左欄：輸入 -->
+      <section class="card">
+        <div class="field">
+          <label>商品圖片（選填，上傳後會分析色調、氛圍與構圖融入貼文）</label>
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="imageInput" accept="image/*" hidden />
+            <div class="upload-placeholder" id="uploadPlaceholder">
+              點擊或拖曳商品圖片到此處<br />
+              <span style="font-size:0.78rem">支援 JPG / PNG / WEBP（純前端即時解析）</span>
+            </div>
+            <img id="imagePreview" alt="商品預覽" style="display:none" />
+            <button type="button" class="upload-remove" id="removeImgBtn" style="display:none">移除</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="productName">產品 / 服務名稱</label>
+          <input type="text" id="productName" placeholder="例如：雲朵生吐司、降噪藍牙耳機（有傳圖也可留空）" />
+        </div>
+
+        <div class="field">
+          <label for="campaignGoal">貼文目的</label>
+          <select id="campaignGoal">
+            <option value="新品上市">新品上市</option>
+            <option value="限時優惠促銷">限時優惠促銷</option>
+            <option value="品牌故事／日常分享">品牌故事／日常分享</option>
+            <option value="痛點解決／開箱體驗">痛點解決／開箱體驗</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="sellingPoints">核心賣點</label>
+          <textarea id="sellingPoints" rows="5" placeholder="輸入 2~5 個產品重點（每行一項；若有上傳商品圖也可選填）"></textarea>
+        </div>
+
+        <details>
+          <summary>進階設定（受眾、語氣、進階引擎切換）</summary>
+          <div class="field">
+            <label for="targetAudience">目標受眾（選填）</label>
+            <input type="text" id="targetAudience" placeholder="例如：25~35 歲上班族、大學生、注重生活質感族群" />
+          </div>
+          <div class="field">
+            <label for="brandTone">品牌語氣（選填）</label>
+            <input type="text" id="brandTone" placeholder="例如：溫暖療癒、專業俐落、輕鬆幽默" />
+          </div>
+          <div class="field">
+            <label for="temperature">風格變化度：<span id="tempVal">0.75</span></label>
+            <input type="range" id="temperature" min="0.2" max="1.2" step="0.05" value="0.75" style="width:100%" />
+          </div>
+          <div class="field">
+            <label for="engineMode">生成引擎模式</label>
+            <select id="engineMode">
+              <option value="standalone">內建即時企劃引擎（預設・免後端・免金鑰）</option>
+              <option value="groq_direct">瀏覽器直連 Groq Llama-3.1-8B（需填 API Key）</option>
+              <option value="backend">本機／雲端 Python 後端 API（選用）</option>
+            </select>
+          </div>
+          <div class="field" id="groqKeyField" style="display:none">
+            <label for="apiKey">Groq API Key（選填）</label>
+            <input type="password" id="apiKey" placeholder="gsk_..." />
+          </div>
+          <div class="field" id="apiBaseField" style="display:none">
+            <label for="apiBase">後端 API 網址</label>
+            <input type="text" id="apiBase" value="http://127.0.0.1:7860" />
+          </div>
+        </details>
+
+        <div class="btn-row">
+          <button type="button" class="primary" id="generateBtn">生成三平台貼文</button>
+          <button type="button" id="clearBtn">清除</button>
+        </div>
+
+        <div class="examples">
+          <div class="examples-title">快速範例（點擊立即帶入）</div>
+          <div class="example-chips">
+            <button type="button" class="chip" data-example="0">雲朵生吐司</button>
+            <button type="button" class="chip" data-example="1">降噪藍牙耳機</button>
+            <button type="button" class="chip" data-example="2">冰感防曬外套</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右欄：結果 -->
+      <section class="card">
+        <div class="status-bar" id="statusBar">
+          <span>已就緒（免後端・免 API Key）。輸入產品資訊或上傳商品圖片，再點擊「生成三平台貼文」。</span>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="fb">Facebook</button>
+          <button type="button" class="tab-btn" data-tab="ig">Instagram</button>
+          <button type="button" class="tab-btn" data-tab="threads">Threads</button>
+          <button type="button" class="tab-btn" data-tab="overview">三平台總覽</button>
+          <button type="button" class="tab-btn" data-tab="vision">圖片解析</button>
+          <button type="button" class="tab-btn" data-tab="json">JSON 結構</button>
+          <button type="button" class="tab-btn" data-tab="history">歷史紀錄</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-fb">
+          <div class="panel-header">
+            <span class="meta-text" id="fbStats">Facebook（故事路線）</span>
+            <button type="button" class="btn-sm" data-copy="fbText">複製貼文</button>
+          </div>
+          <textarea class="output-area" id="fbText" placeholder="生成後將在此顯示 Facebook 故事行銷貼文..."></textarea>
+        </div>
+
+        <div class="tab-panel" id="tab-ig">
+          <div class="panel-header">
+            <span class="meta-text" id="igStats">Instagram（視覺排版 + Hashtag）</span>
+            <button type="button" class="btn-sm" data-copy="igText">複製貼文</button>
+          </div>
+          <textarea class="output-area" id="igText" placeholder="生成後將在此顯示 Instagram 視覺排版貼文與 Hashtag..."></textarea>
+          <div class="sub-box">
+            <div class="sub-box-label">配圖 / Reels 拍攝建議</div>
+            <div id="igVisual" class="meta-text">尚無建議</div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-threads">
+          <div class="panel-header">
+            <span class="meta-text" id="threadsStats">Threads（短篇幽默與建議留言）</span>
+            <button type="button" class="btn-sm" data-copy="threadsText">複製貼文</button>
+          </div>
+          <textarea class="output-area" id="threadsText" placeholder="生成後將在此顯示 Threads 幽默貼文與搶頭香留言..."></textarea>
+        </div>
+
+        <div class="tab-panel" id="tab-overview">
+          <div class="panel-header">
+            <span class="meta-text">三平台完整企劃預覽</span>
+            <button type="button" class="btn-sm" id="copyOverviewBtn">複製全部</button>
+          </div>
+          <div class="markdown-box" id="overviewBox">生成後將在此一次預覽三個平台的完整文案。</div>
+        </div>
+
+        <div class="tab-panel" id="tab-vision">
+          <div class="panel-header">
+            <span class="meta-text">商品圖片視覺色彩與氛圍解析</span>
+          </div>
+          <div class="markdown-box" id="visionBox">尚未上傳商品圖片。上傳圖片後，系統會直接於瀏覽器端分析圖片主色調、光線氛圍與構圖比例並融入文案。</div>
+        </div>
+
+        <div class="tab-panel" id="tab-json">
+          <div class="panel-header">
+            <span class="meta-text">符合 Pydantic SocialMediaPosts 規格的結構化 JSON 輸出</span>
+            <button type="button" class="btn-sm" id="copyJsonBtn">複製 JSON</button>
+          </div>
+          <pre class="code-block" id="jsonBox">{}</pre>
+        </div>
+
+        <div class="tab-panel" id="tab-history">
+          <div class="field">
+            <label for="historySelect">本次工作階段生成紀錄</label>
+            <select id="historySelect">
+              <option value="">尚無生成紀錄</option>
+            </select>
+          </div>
+          <p class="meta-text">選擇任一紀錄即可切換回當時的三平台文案與圖片解析。</p>
+        </div>
+
+        <div class="export-row">
+          <button type="button" id="exportMdBtn" disabled>匯出 Markdown (.md)</button>
+          <button type="button" id="exportJsonBtn" disabled>匯出 JSON (.json)</button>
+        </div>
+
+        <details>
+          <summary>單平台微調重寫</summary>
+          <div class="inline-row">
+            <div>
+              <label for="rewritePlatform">選擇平台</label>
+              <select id="rewritePlatform">
+                <option value="facebook">Facebook（故事路線）</option>
+                <option value="instagram">Instagram（排版 + Hashtag）</option>
+                <option value="threads" selected>Threads（短篇幽默）</option>
+              </select>
+            </div>
+            <div>
+              <label for="rewriteInstruction">調整方向（選填）</label>
+              <input type="text" id="rewriteInstruction" placeholder="例如：再幽默一點、字數精簡一些、多描寫商品外觀" />
+            </div>
+          </div>
+          <button type="button" id="rewriteBtn" disabled>僅重寫此平台</button>
+        </details>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const EXAMPLES = [
+      {
+        name: "雲朵生吐司（日本麵粉手工烘焙）",
+        goal: "新品上市",
+        points: "- 100% 日本凱撒琳麵粉與法國發酵奶油製作\n- 不加一滴水、不加防腐劑，隔天直接撕開吃依然濕潤\n- 每日限量 50 條，下午 3 點準時出爐\n- 適合當早餐、下午茶或送禮",
+        ta: "25~40 歲注重生活質感的上班族與小家庭",
+        tone: "溫暖療癒、帶點日常小確幸"
+      },
+      {
+        name: "AirSilent Pro 降噪藍牙耳機",
+        goal: "痛點解決／開箱體驗",
+        points: "- 48dB 主動式深度降噪，捷運通勤瞬間靜音\n- 單次充電續航 10 小時，搭配充電盒共 40 小時\n- 單耳僅 4.2 克，久戴不壓耳\n- IPX5 生活防水，運動流汗也安心",
+        ta: "每日通勤的大學生、上班族與遠距工作者",
+        tone: "俐落自然、貼近通勤族痛點"
+      },
+      {
+        name: "冰感 UPF50+ 防曬連帽外套",
+        goal: "限時優惠促銷",
+        points: "- 實測 UPF50+ 有效阻隔 99% 紫外線\n- 涼感紗線，穿上去體感降溫不悶熱\n- 隱藏式馬尾洞與指洞設計，騎車手背也防曬\n- 可收納成掌心大小，隨手放包包",
+        ta: "台灣夏天騎機車通勤族與戶外旅行愛好者",
+        tone: "輕鬆實用、懂台灣酷暑的日常"
+      }
+    ];
+
+    const state = {
+      imageDataUrl: null,
+      imageName: "",
+      imageVisual: null,
+      currentResult: null,
+      history: [],
+      genCounter: 0
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    if (window.location.protocol.startsWith("http")) {
+      $("apiBase").value = window.location.origin;
+    }
+
+    function setStatus(html, isError = false) {
+      const bar = $("statusBar");
+      bar.className = isError ? "status-bar error" : "status-bar";
+      bar.innerHTML = `<span>${html}</span>`;
+    }
+
+    function updateEngineUI() {
+      const mode = $("engineMode").value;
+      $("groqKeyField").style.display = mode === "groq_direct" ? "block" : "none";
+      $("apiBaseField").style.display = mode === "backend" ? "block" : "none";
+      const dot = $("connDot");
+      const text = $("connText");
+      dot.className = "conn-dot";
+      if (mode === "standalone") {
+        text.textContent = "即時引擎已就緒（免後端・免金鑰）";
+      } else if (mode === "groq_direct") {
+        text.textContent = "瀏覽器直連 Groq API 模式";
+      } else {
+        text.textContent = "Python 後端 API 模式";
+      }
+    }
+
+    $("engineMode").addEventListener("change", updateEngineUI);
+    $("temperature").addEventListener("input", (e) => {
+      $("tempVal").textContent = Number(e.target.value).toFixed(2);
+    });
+
+    // =========================================================================
+    // 1. 純前端 Canvas 商品圖片視覺解析（色調、亮度氛圍、飽和度、構圖比例）
+    // =========================================================================
+    function analyzeImageInBrowser(dataUrl, fileName = "") {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const size = 96;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, size, size);
+          const pixels = ctx.getImageData(0, 0, size, size).data;
+
+          let totalL = 0, totalS = 0, count = 0;
+          const buckets = { warm: 0, brown: 0, redOrange: 0, green: 0, blue: 0, purple: 0, neutralLight: 0, neutralDark: 0 };
+
+          for (let i = 0; i < pixels.length; i += 4) {
+            if (pixels[i + 3] < 128) continue;
+            const r = pixels[i] / 255, g = pixels[i + 1] / 255, b = pixels[i + 2] / 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            const l = (max + min) / 2;
+            const d = max - min;
+            const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+            let h = 0;
+            if (d !== 0) {
+              if (max === r) h = ((g - b) / d) % 6;
+              else if (max === g) h = (b - r) / d + 2;
+              else h = (r - g) / d + 4;
+              h = Math.round(h * 60);
+              if (h < 0) h += 360;
+            }
+            totalL += l;
+            totalS += s;
+            count++;
+
+            if (s < 0.14) {
+              if (l >= 0.55) buckets.neutralLight++;
+              else buckets.neutralDark++;
+            } else if (h >= 25 && h < 58) {
+              if (l > 0.55) buckets.warm++;
+              else buckets.brown++;
+            } else if (h < 25 || h >= 335) {
+              buckets.redOrange++;
+            } else if (h >= 58 && h < 168) {
+              buckets.green++;
+            } else if (h >= 168 && h < 260) {
+              buckets.blue++;
+            } else {
+              buckets.purple++;
+            }
+          }
+
+          const avgL = count ? totalL / count : 0.6;
+          const avgS = count ? totalS / count : 0.3;
+          const topBucket = Object.entries(buckets).sort((a, b) => b[1] - a[1])[0][0];
+
+          const colorMap = {
+            warm: { name: "溫潤奶油暖色調", mood: "溫暖療癒、充滿生活溫度", emoji: "✨" },
+            brown: { name: "焦糖大地質感色調", mood: "沉穩手作、復古耐看", emoji: "🤎" },
+            redOrange: { name: "活力暖橘紅系", mood: "吸睛熱情、讓人一眼就有好心情", emoji: "🔥" },
+            green: { name: "自然清新綠意色調", mood: "清爽放鬆、帶有植感與天然氣息", emoji: "🌿" },
+            blue: { name: "俐落清爽冷藍調", mood: "純淨透涼、帶點科技與現代感", emoji: "❄️" },
+            purple: { name: "柔霧紫粉系", mood: "浪漫精緻、很有打卡儀式感", emoji: "💜" },
+            neutralLight: { name: "極簡純白淺灰調", mood: "乾淨高質感、百搭不挑場景", emoji: "🤍" },
+            neutralDark: { name: "低調質感深灰黑調", mood: "俐落高級、專業感十足", emoji: "🖤" }
+          };
+          const colorInfo = colorMap[topBucket] || colorMap.neutralLight;
+
+          const lighting =
+            avgL > 0.68 ? "明亮通透的自然採光" :
+            avgL > 0.42 ? "柔和均勻的日常光影" :
+            "低調沉穩的質感暗調光線";
+
+          const saturationText =
+            avgS > 0.48 ? "色彩飽和度高、第一眼非常搶眼" :
+            avgS > 0.22 ? "色彩平衡柔和、視覺相當耐看" :
+            "低飽和極簡美學、整體顯得高級乾淨";
+
+          const ratio = img.naturalWidth / Math.max(1, img.naturalHeight);
+          const composition =
+            ratio < 0.85 ? "直式構圖（非常適合 IG Reels、限時動態與滿版貼文）" :
+            ratio > 1.25 ? "橫式寬景構圖（適合 Facebook 故事主圖與開箱展示）" :
+            "接近方形構圖（IG 版面與跨平台裁切最穩定）";
+
+          const cleanFileName = fileName.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim();
+          const summaryText = [
+            `1. 色彩與視覺調性：畫面以「${colorInfo.name}」為主，${saturationText}。`,
+            `2. 光線與整體氛圍：呈現${lighting}，傳達出「${colorInfo.mood}」的視覺感受。`,
+            `3. 尺寸與構圖比例：原圖 ${img.naturalWidth} × ${img.naturalHeight} px，屬於${composition}。`,
+            `4. 社群應用切角：建議在貼文中順著「${colorInfo.name}」與「${colorInfo.mood}」的畫面感切入，讓文字與實拍圖高度呼應。`
+          ].join("\n");
+
+          resolve({
+            colorName: colorInfo.name,
+            mood: colorInfo.mood,
+            emoji: colorInfo.emoji,
+            lighting,
+            composition,
+            width: img.naturalWidth,
+            height: img.naturalHeight,
+            inferredHint: cleanFileName,
+            summaryText
+          });
+        };
+        img.onerror = () => resolve(null);
+        img.src = dataUrl;
+      });
+    }
+
+    // 圖片上傳與拖曳
+    async function handleFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        state.imageDataUrl = reader.result;
+        state.imageName = file.name || "";
+        $("imagePreview").src = reader.result;
+        $("imagePreview").style.display = "block";
+        $("uploadPlaceholder").style.display = "none";
+        $("removeImgBtn").style.display = "inline-block";
+        state.imageVisual = await analyzeImageInBrowser(reader.result, file.name);
+        if (state.imageVisual) {
+          $("visionBox").textContent = state.imageVisual.summaryText;
+          setStatus(`已完成商品圖片視覺解析（${state.imageVisual.colorName} · ${state.imageVisual.lighting}），點擊「生成三平台貼文」即可融入文案！`);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    $("uploadZone").addEventListener("click", (e) => {
+      if (e.target === $("removeImgBtn")) return;
+      $("imageInput").click();
+    });
+    $("imageInput").addEventListener("change", (e) => handleFile(e.target.files[0]));
+    $("uploadZone").addEventListener("dragover", (e) => {
+      e.preventDefault();
+      $("uploadZone").classList.add("dragover");
+    });
+    $("uploadZone").addEventListener("dragleave", () => $("uploadZone").classList.remove("dragover"));
+    $("uploadZone").addEventListener("drop", (e) => {
+      e.preventDefault();
+      $("uploadZone").classList.remove("dragover");
+      handleFile(e.dataTransfer.files[0]);
+    });
+    $("removeImgBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.imageDataUrl = null;
+      state.imageName = "";
+      state.imageVisual = null;
+      $("imageInput").value = "";
+      $("imagePreview").style.display = "none";
+      $("uploadPlaceholder").style.display = "block";
+      $("removeImgBtn").style.display = "none";
+      $("visionBox").textContent = "尚未上傳商品圖片。上傳圖片後，系統會直接於瀏覽器端分析圖片主色調、光線氛圍與構圖比例並融入文案。";
+    });
+
+    // =========================================================================
+    // 2. 純前端資深企劃引擎 + Pydantic 結構相容驗證（免後端、免 API Key）
+    // =========================================================================
+    function parseSellingPoints(rawText, visual) {
+      const lines = (rawText || "")
+        .split(/\r?\n|[；;]+/)
+        .map((s) => s.replace(/^[\s\-•·・*✅✨🔥\d.、]+/, "").trim())
+        .filter(Boolean);
+      if (lines.length > 0) return lines;
+      if (visual) {
+        return [
+          `實拍呈現${visual.colorName}，整體散發${visual.mood}的高質感氛圍`,
+          `${visual.lighting}下細節清晰耐看，日常使用或拍照打卡都超上鏡`,
+          `兼具實用度與顏值，輕鬆融入每天的生活儀式感`
+        ];
+      }
+      return [];
+    }
+
+    function detectDomain(name, points) {
+      const text = `${name} ${points.join(" ")}`;
+      if (/吐司|麵包|烘焙|甜點|蛋糕|咖啡|茶|飲|吃|麵粉|奶油|美食|餅乾|巧克力/.test(text)) {
+        return {
+          key: "food",
+          mainEmoji: "🍞",
+          scene: "忙完一整天、最需要被療癒的午後或早晨",
+          tags: ["#美食推薦", "#日常小確幸", "#下午茶", "#質感生活", "#吃貨必收", "#台灣美食", "#儀式感"]
+        };
+      }
+      if (/耳機|藍牙|降噪|手機|鍵盤|滑鼠|充電|筆電|螢幕|相機|音響|智慧|3C|續航/.test(text)) {
+        return {
+          key: "tech",
+          mainEmoji: "🎧",
+          scene: "每天擠捷運通勤、或在咖啡廳想專心做事的時刻",
+          tags: ["#3C好物", "#通勤必備", "#科技生活", "#質感開箱", "#效率神器", "#日常裝備", "#好物推薦"]
+        };
+      }
+      if (/外套|防曬|衣|褲|鞋|包|帽|穿搭|涼感|UPF|紫外線|騎車|服飾/.test(text)) {
+        return {
+          key: "fashion",
+          mainEmoji: "☀️",
+          scene: "台灣大太陽底下出門通勤、或週末說走就走的輕旅行",
+          tags: ["#日常穿搭", "#質感選物", "#通勤必備", "#實穿推薦", "#夏日救星", "#OOTD", "#好物分享"]
+        };
+      }
+      if (/保養|精華|面膜|保濕|香氛|洗髮|沐浴|化妝|彩妝|肌膚|防曬乳/.test(text)) {
+        return {
+          key: "beauty",
+          mainEmoji: "✨",
+          scene: "晚上洗完澡、終於能慢下來好好照顧自己的 Me Time",
+          tags: ["#保養日常", "#質感生活", "#變美小心機", "#愛自己", "#空空賞預備", "#好物推坑", "#每日儀式"]
+        };
+      }
+      return {
+        key: "lifestyle",
+        mainEmoji: "✨",
+        scene: "忙碌生活裡，想替日常多留一點質感與從容的片刻",
+        tags: ["#生活選物", "#質感日常", "#好物推薦", "#真實開箱", "#日常必備", "#質感生活", "#推坑清單"]
+      };
+    }
+
+    function pickEmojiForPoint(point, index) {
+      if (/吐司|麵包|麵粉|烘焙/.test(point)) return "🍞";
+      if (/奶油|甜點|蛋糕|香/.test(point)) return "🧈";
+      if (/咖啡|茶|飲/.test(point)) return "☕";
+      if (/降噪|耳機|藍牙|音/.test(point)) return "🎧";
+      if (/續航|充電|小時|電/.test(point)) return "🔋";
+      if (/防水|水|保濕|濕潤/.test(point)) return "💧";
+      if (/輕|克|收納|隨手/.test(point)) return "🎒";
+      if (/防曬|紫外線|UPF|太陽/.test(point)) return "☀️";
+      if (/涼感|降溫|冰|清爽/.test(point)) return "❄️";
+      if (/騎車|通勤|捷運|戶外/.test(point)) return "🛵";
+      if (/限量|限時|優惠|特價|出爐/.test(point)) return "⏰";
+      if (/送禮|禮|包裝/.test(point)) return "🎁";
+      const fallback = ["✨", "💡", "🎯", "📌", "🌿"];
+      return fallback[index % fallback.length];
+    }
+
+    function normalizeHashtags(list) {
+      const seen = new Set();
+      const out = [];
+      for (const item of list) {
+        const clean = String(item || "").trim().replace(/^#+/, "").replace(/\s+/g, "");
+        if (!clean) continue;
+        const formatted = `#${clean}`;
+        if (!seen.has(formatted.toLowerCase())) {
+          seen.add(formatted.toLowerCase());
+          out.push(formatted);
+        }
+      }
+      return out;
+    }
+
+    function buildProductTag(name) {
+      return name.replace(/[（(].*?[）)]/g, "").replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, "").slice(0, 12);
+    }
+
+    function composeFacebookPost(ctx, variantIdx, instruction = "") {
+      const { name, goal, points, ta, tone, domain, visual } = ctx;
+      const isShort = /短|精簡/.test(instruction);
+      const isFunny = /幽默|好笑|梗/.test(instruction);
+      const isFormal = /正式|專業/.test(instruction);
+      const isVisualFocus = /外觀|圖|視覺/.test(instruction);
+
+      const visualSentence = visual
+        ? `第一眼看到實拍畫面就先被它的「${visual.colorName}」吸引，在${visual.lighting}下呈現出${visual.mood}的細節質感，光擺在那裡就讓人心情變好。${visual.emoji}`
+        : "";
+
+      const titles = {
+        "新品上市": [
+          `終於等到它！讓日常質感直接升級的「${name}」正式登場 ${domain.mainEmoji}✨`,
+          `這一次，我們把每天都在找的理想答案放進「${name}」裡了 ${domain.mainEmoji}`,
+          `一試就回不去的日常新寵——「${name}」全新上市 ✨`
+        ],
+        "限時優惠促銷": [
+          `觀望很久的朋友可以出手了！「${name}」限時優惠正式開跑 🔥`,
+          `荷包不用再猶豫！把「${name}」帶回家的最好時機就是現在 ⏰✨`,
+          `回饋敲碗好評！「${name}」限時特惠倒數中 ${domain.mainEmoji}🔥`
+        ],
+        "品牌故事／日常分享": [
+          `為什麼我們願意花這麼多時間，只為做好「${name}」？ ${domain.mainEmoji}`,
+          `藏在細節裡的溫柔：關於「${name}」背後的日常小故事 ✨`,
+          `真正好用的東西，會在每天的細節裡默默接住你——「${name}」 🌿`
+        ],
+        "痛點解決／開箱體驗": [
+          `以前總覺得將就就好，直到遇見「${name}」才發現差這麼多！ ${domain.mainEmoji}💡`,
+          `實測開箱不藏私！「${name}」到底值不值得入手？看這篇就懂 ✨`,
+          `告別每天反覆踩雷的煩惱，用「${name}」把生活調回最舒服的狀態 🙌`
+        ]
+      };
+      const goalTitles = titles[goal] || titles["新品上市"];
+      const title = goalTitles[variantIdx % goalTitles.length];
+
+      const taPhrase = ta ? `特別是對「${ta}」來說，` : "";
+      const openerPool = [
+        `你是不是也有過這種時刻——在${domain.scene}，總希望能有一樣真正順手、不將就的好物陪在身邊？${taPhrase}這也是我們把「${name}」帶到大家面前的初衷。`,
+        `老實說，市面上類似的選擇真的不少，但真正用過一輪才會明白，魔鬼都藏在每天反覆接觸的小細節裡。${taPhrase}自從開始接觸「${name}」，才發現原來日常可以輕鬆這麼多！`,
+        `每次到了${domain.scene}，總會默默許願生活能少一點煩躁、多一點質感。這陣子實際體驗「${name}」之後，真心覺得它就是那種「早買早享受」的存在。`
+      ];
+
+      const pointNarratives = points.map((p, i) => `${pickEmojiForPoint(p, i)} ${p}`).join("\n");
+      const middleBlock = isShort
+        ? `最讓人有感的幾個亮點一次整理給你：\n${pointNarratives}`
+        : `${visualSentence ? visualSentence + "\n\n" : ""}實際體驗下來，最讓人心服口服的就是這幾個核心特色：\n${pointNarratives}\n\n${
+            isFunny
+              ? "只能說原本只是抱著試試看的心情，結果一用直接變鐵粉，連身邊朋友都被燒到不要不要的 😂"
+              : isFormal
+              ? `從細節工藝到實際使用感受，每一處設計都圍繞著真實需求反覆打磨，讓「${name}」在日常場景中展現穩定且長久的價值。`
+              : `沒有浮誇的噱頭，而是把每一個你在意的細節都穩穩做到位${tone ? `，展現出「${tone}」的專屬魅力` : ""}，讓好心情自然延伸到每一天。✨`
+          }`;
+
+      const storyBody = isVisualFocus && visual
+        ? `${visualSentence}\n\n${openerPool[variantIdx % openerPool.length]}\n\n${middleBlock}`
+        : `${openerPool[variantIdx % openerPool.length]}\n\n${middleBlock}`;
+
+      const ctaPool = [
+        `👇 你最被「${name}」的哪一個特色打中？留言跟小編分享，或直接私訊了解詳情！💬`,
+        `💬 如果你也正在找一款不踩雷的好選擇，留言區喊聲「+1」或分享給需要的朋友一起看！✨`,
+        `✨ 看完有沒有默默心動？歡迎留言告訴我們你最想在哪個場景使用「${name}」👇`
+      ];
+
+      const shortTag = buildProductTag(name);
+      const hashtags = normalizeHashtags([shortTag, goal.replace(/[／/]/g, ""), ...domain.tags.slice(0, 3)]);
+
+      return {
+        title,
+        story_body: storyBody.trim(),
+        call_to_action: ctaPool[variantIdx % ctaPool.length],
+        hashtags
+      };
+    }
+
+    function composeInstagramPost(ctx, variantIdx, instruction = "") {
+      const { name, goal, points, ta, domain, visual } = ctx;
+      const isShort = /短|精簡/.test(instruction);
+
+      const hooks = [
+        `${domain.mainEmoji} 為什麼大家最近都在推「${name}」？看完這幾點秒懂 ✨`,
+        `✨ 把日常質感悄悄拉滿！一用就愛上的「${name}」來了 ${domain.mainEmoji}`,
+        `🔥 許願清單直接打勾！「${name}」這波${goal.replace(/[／/].*/, "")}太燒了 👀`
+      ];
+
+      const bulletLines = points.map((p, idx) => `${pickEmojiForPoint(p, idx)} ${p}`);
+      const visualLine = visual
+        ? `${visual.emoji} 實拍呈現${visual.colorName}，質感氛圍直接拉滿`
+        : "";
+
+      const bodyParts = [];
+      if (!isShort) {
+        bodyParts.push(ta ? `獻給${ta}的質感升級提案 🤍` : `每天都在用的東西，更值得挑一個真正喜歡的 🤍`);
+      }
+      if (visualLine) bodyParts.push(visualLine);
+      bodyParts.push(...bulletLines);
+      bodyParts.push("");
+      bodyParts.push(`👉 喜歡這種不將就的細節嗎？先按讚收藏，需要時不怕找不到！`);
+
+      const visualSuggestion = visual
+        ? `目前上傳圖片為${visual.colorName}、${visual.composition}，質感已相當到位；建議可再加拍 1 張近距離細節特寫或實際使用情境照，做成 IG 多圖輪播（Carousel）互動率更高。`
+        : `建議以柔和自然光拍攝「${name}」45 度角主視覺 + 1 張手持／使用情境特寫，做成 2～3 張 IG 輪播圖或 10 秒開箱 Reels，首圖保持乾淨留白最吸睛。`;
+
+      const shortTag = buildProductTag(name);
+      const hashtags = normalizeHashtags([
+        shortTag,
+        goal.replace(/[／/]/g, ""),
+        ...domain.tags,
+        visual ? visual.colorName.slice(0, 4) : "質感選物",
+        "台灣好物",
+        "小編推薦",
+        "DailyVibes",
+        "MustHave"
+      ]).slice(0, 12);
+
+      return {
+        hook: hooks[variantIdx % hooks.length],
+        formatted_body: bodyParts.join("\n").trim(),
+        visual_suggestion: visualSuggestion,
+        hashtags
+      };
+    }
+
+    function composeThreadsPost(ctx, variantIdx, instruction = "") {
+      const { name, points, domain, visual } = ctx;
+      const keyPoint = points[0] || "細節超到位";
+      const secondPoint = points[1] || "質感直接拉滿";
+      const isFunny = /幽默|好笑|梗/.test(instruction);
+      const isShort = /短|精簡/.test(instruction);
+
+      const shortPosts = isShort
+        ? [
+            `本來只是路過看一下「${name}」，結果「${keyPoint}」這點直接命中要害，荷包君已先舉白旗 😅😂`,
+            `誠實發問：有人用過「${name}」之後回得去嗎？我已經被「${keyPoint}」徹底收服了 🙌✨`
+          ]
+        : isFunny
+        ? [
+            `笑死，原本發誓這個月絕對不亂買東西，結果看到「${name}」主打「${keyPoint}」還順便「${secondPoint}」…好啦錢錢沒有不見，只是變成我喜歡的樣子 🤡💸😂`,
+            `脆友們評評理！一個東西同時做到「${keyPoint}」跟「${secondPoint}」，叫人怎麼忍住不手滑？我先去跟荷包道歉了 😅👀`
+          ]
+        : [
+            `老實說本來只是抱著隨便看看的心情點開「${name}」，結果看到「${keyPoint}」那瞬間理智直接斷線…現在滿腦子都是它，荷包表示很緊張 😂😅`,
+            `認真問脆友，${visual ? `光看這張${visual.colorName}的實拍圖` : `看到「${name}」主打「${keyPoint}」`}誰頂得住？本來只想觀望，結果現在手已經放在結帳頁上了 🙌👀`,
+            `今天領悟到一個道理：人生可以妥協的事情很多，但在「${keyPoint}」這件事上真的不用委屈自己。「${name}」直接幫我把幸福感拉滿 ${domain.mainEmoji}✨`
+          ];
+
+      const replies = [
+        `先幫大家劃重點：除了「${keyPoint}」，「${secondPoint}」也是超容易入坑的關鍵，小心服用 😂`,
+        `剛才順手拿給旁邊同事看，結果現在變成辦公室團購起手式了 👀✨`,
+        `有買過或正在觀望的脆友歡迎來報數，讓我知道我不孤單 🙋‍♂️😂`
+      ];
+
+      return {
+        short_post: shortPosts[variantIdx % shortPosts.length],
+        reply_hook: replies[variantIdx % replies.length]
+      };
+    }
+
+    function validateSocialMediaPostsSchema(raw) {
+      if (!raw || typeof raw !== "object") throw new Error("JSON 根節點必須為物件");
+      const fb = raw.facebook || {};
+      const ig = raw.instagram || {};
+      const th = raw.threads || {};
+
+      const coerceStr = (v) => (Array.isArray(v) ? v.map((x) => String(x).trim()).filter(Boolean).join("\n") : String(v ?? "").trim());
+
+      const validated = {
+        facebook: {
+          title: coerceStr(fb.title),
+          story_body: coerceStr(fb.story_body),
+          call_to_action: coerceStr(fb.call_to_action),
+          hashtags: normalizeHashtags(Array.isArray(fb.hashtags) ? fb.hashtags : String(fb.hashtags || "").split(/[\s,]+/))
+        },
+        instagram: {
+          hook: coerceStr(ig.hook),
+          formatted_body: coerceStr(ig.formatted_body),
+          visual_suggestion: coerceStr(ig.visual_suggestion),
+          hashtags: normalizeHashtags(Array.isArray(ig.hashtags) ? ig.hashtags : String(ig.hashtags || "").split(/[\s,]+/))
+        },
+        threads: {
+          short_post: coerceStr(th.short_post),
+          reply_hook: coerceStr(th.reply_hook)
+        }
+      };
+
+      if (!validated.facebook.title || !validated.facebook.story_body) throw new Error("Facebook 欄位缺漏");
+      if (!validated.instagram.hook || !validated.instagram.formatted_body) throw new Error("Instagram 欄位缺漏");
+      if (!validated.threads.short_post) throw new Error("Threads 欄位缺漏");
+      return validated;
+    }
+
+    function formatPostsPayload(posts, productName, campaignGoal, imageAnalysis, meta) {
+      const displayName = (productName || "").trim() || "商品圖片企劃";
+      const fbText = [
+        posts.facebook.title,
+        "",
+        posts.facebook.story_body,
+        "",
+        posts.facebook.call_to_action,
+        ...(posts.facebook.hashtags.length ? ["", posts.facebook.hashtags.join(" ")] : [])
+      ].join("\n");
+
+      const igText = `${posts.instagram.hook}\n\n${posts.instagram.formatted_body}\n\n.\n.\n.\n${posts.instagram.hashtags.join(" ")}`;
+      const threadsText = `${posts.threads.short_post}\n\n---\n建議搶頭香留言：\n${posts.threads.reply_hook}`;
+
+      const fbLen = posts.facebook.title.length + posts.facebook.story_body.length + posts.facebook.call_to_action.length;
+      const igLen = posts.instagram.hook.length + posts.instagram.formatted_body.length;
+      const thLen = posts.threads.short_post.length;
+
+      const timestamp = new Date().toLocaleString("zh-TW", { hour12: false });
+      const visualBlock = imageAnalysis ? `## 商品圖片視覺解析\n\n${imageAnalysis}\n\n---\n\n` : "";
+      const markdownExport = [
+        `# ${displayName} — 跨平台社群行銷貼文`,
+        "",
+        `- **生成時間**：${timestamp}`,
+        `- **貼文目的**：${campaignGoal}`,
+        "",
+        "---",
+        "",
+        `${visualBlock}## Facebook（故事路線）`,
+        "",
+        fbText,
+        "",
+        "---",
+        "",
+        "## Instagram（視覺排版 + Hashtag）",
+        "",
+        igText,
+        "",
+        `> **配圖／拍攝建議**：${posts.instagram.visual_suggestion}`,
+        "",
+        "---",
+        "",
+        "## Threads（短篇幽默）",
+        "",
+        threadsText
+      ].join("\n");
+
+      return {
+        posts,
+        formatted: { facebook: fbText, instagram: igText, threads: threadsText },
+        stats: {
+          facebook: `正文約 ${fbLen} 字 · Hashtag ${posts.facebook.hashtags.length} 個 · 風格：故事行銷`,
+          instagram: `正文約 ${igLen} 字 · Hashtag ${posts.instagram.hashtags.length} 個 · 風格：視覺排版`,
+          threads: `主文 ${thLen} 字 · 附留言加碼梗 · 風格：短篇幽默`
+        },
+        markdown_export: markdownExport,
+        image_analysis: imageAnalysis || "",
+        ...meta
+      };
+    }
+
+    async function runStandaloneGenerate() {
+      const t0 = performance.now();
+      const rawName = $("productName").value.trim();
+      const rawPoints = $("sellingPoints").value.trim();
+      const visual = state.imageVisual;
+
+      if (!rawName && !visual) {
+        throw new Error("請輸入「產品名稱」，或上傳一張商品圖片。");
+      }
+      if (!rawPoints && !visual) {
+        throw new Error("請輸入至少一項「核心賣點」，或上傳一張商品圖片。");
+      }
+
+      const name = rawName || (visual && visual.inferredHint ? visual.inferredHint : "質感精選商品");
+      const goal = $("campaignGoal").value;
+      const points = parseSellingPoints(rawPoints, visual);
+      const ta = $("targetAudience").value.trim();
+      const tone = $("brandTone").value.trim();
+      const domain = detectDomain(name, points);
+
+      const temp = Number($("temperature").value);
+      const variantIdx = state.genCounter + (temp > 0.9 ? 1 : 0);
+      state.genCounter += 1;
+
+      const ctx = { name, goal, points, ta, tone, domain, visual };
+      const rawPosts = {
+        facebook: composeFacebookPost(ctx, variantIdx),
+        instagram: composeInstagramPost(ctx, variantIdx),
+        threads: composeThreadsPost(ctx, variantIdx)
+      };
+
+      const validated = validateSocialMediaPostsSchema(rawPosts);
+      const elapsed = (performance.now() - t0) / 1000;
+      const imageAnalysis = visual ? visual.summaryText : "";
+
+      return formatPostsPayload(validated, name, goal, imageAnalysis, {
+        providerLabel: "瀏覽器內建引擎（免後端・免金鑰）",
+        model: visual ? "Canvas 視覺解析 + 資深企劃引擎" : "資深企劃結構化引擎",
+        elapsed_seconds: Math.max(0.05, elapsed),
+        attempts: 1
+      });
+    }
+
+    async function runStandaloneRewrite(platform, instruction) {
+      const t0 = performance.now();
+      const visual = state.imageVisual;
+      const name = $("productName").value.trim() || (visual && visual.inferredHint ? visual.inferredHint : "質感精選商品");
+      const goal = $("campaignGoal").value;
+      const points = parseSellingPoints($("sellingPoints").value.trim(), visual);
+      const ta = $("targetAudience").value.trim();
+      const tone = $("brandTone").value.trim();
+      const domain = detectDomain(name, points);
+      state.genCounter += 1;
+      const ctx = { name, goal, points, ta, tone, domain, visual };
+
+      const nextPosts = JSON.parse(JSON.stringify(state.currentResult.posts));
+      if (platform === "facebook") nextPosts.facebook = composeFacebookPost(ctx, state.genCounter, instruction);
+      if (platform === "instagram") nextPosts.instagram = composeInstagramPost(ctx, state.genCounter, instruction);
+      if (platform === "threads") nextPosts.threads = composeThreadsPost(ctx, state.genCounter, instruction);
+
+      const validated = validateSocialMediaPostsSchema(nextPosts);
+      const elapsed = (performance.now() - t0) / 1000;
+      return formatPostsPayload(validated, name, goal, state.currentResult.image_analysis || "", {
+        providerLabel: "瀏覽器內建引擎",
+        model: "資深企劃結構化引擎",
+        elapsed_seconds: Math.max(0.05, elapsed),
+        attempts: 1
+      });
+    }
+
+    // =========================================================================
+    // 3. 可選：瀏覽器直連 Groq API（免後端，有 Key 時自動呼叫 Llama-3.1-8B）
+    // =========================================================================
+    async function runGroqDirectGenerate() {
+      const apiKey = $("apiKey").value.trim();
+      if (!apiKey) throw new Error("使用「瀏覽器直連 Groq」模式時，請於進階設定輸入 Groq API Key（或切回免金鑰內建引擎）。");
+
+      const t0 = performance.now();
+      const name = $("productName").value.trim() || "精選商品";
+      const goal = $("campaignGoal").value;
+      const points = $("sellingPoints").value.trim() || "請依圖片與商品名稱發想核心賣點";
+      const visualText = state.imageVisual ? `\n商品圖片視覺觀察：\n${state.imageVisual.summaryText}` : "";
+
+      const sysPrompt = `你是台灣資深社群行銷企劃。請一律用繁體中文（台灣用語）並只輸出合法 JSON，結構必須包含：
+{
+  "facebook": {"title": "帶1~2個Emoji的故事標題", "story_body": "2~3段故事內文與少量Emoji", "call_to_action": "互動CTA", "hashtags": ["#標籤1","#標籤2","#標籤3"]},
+  "instagram": {"hook": "吸睛開場與Emoji", "formatted_body": "每條重點前加合適Emoji的排版內文（不含Hashtag）", "visual_suggestion": "配圖建議", "hashtags": ["#標籤1","...共10個"]},
+  "threads": {"short_post": "40~100字脆友幽默吐槽與1~3個Emoji", "reply_hook": "搶頭香留言梗"}
+}`;
+      const userPrompt = `產品名稱：${name}\n貼文目的：${goal}\n核心賣點：\n${points}${visualText}\n目標受眾：${$("targetAudience").value.trim() || "一般大眾"}\n語氣：${$("brandTone").value.trim() || "親切自然"}`;
+
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: "llama-3.1-8b-instant",
+          messages: [
+            { role: "system", content: sysPrompt },
+            { role: "user", content: userPrompt }
+          ],
+          temperature: Number($("temperature").value),
+          max_tokens: 2048,
+          response_format: { type: "json_object" }
+        })
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error?.message || `Groq API 錯誤（HTTP ${res.status}）`);
+
+      const parsed = JSON.parse(json.choices[0].message.content);
+      const validated = validateSocialMediaPostsSchema(parsed);
+      return formatPostsPayload(validated, name, goal, state.imageVisual ? state.imageVisual.summaryText : "", {
+        providerLabel: "Groq 雲端 API",
+        model: "llama-3.1-8b-instant",
+        elapsed_seconds: (performance.now() - t0) / 1000,
+        attempts: 1
+      });
+    }
+
+    // =========================================================================
+    // 4. 可選：呼叫本機／雲端 Python 後端 API
+    // =========================================================================
+    async function runBackendGenerate() {
+      const base = $("apiBase").value.trim().replace(/\/+$/, "");
+      const res = await fetch(`${base}/api/v1/generate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product_name: $("productName").value,
+          campaign_goal: $("campaignGoal").value,
+          selling_points: $("sellingPoints").value,
+          target_audience: $("targetAudience").value,
+          brand_tone: $("brandTone").value,
+          temperature: Number($("temperature").value),
+          provider: "ollama",
+          api_key: $("apiKey").value,
+          image_data_url: state.imageDataUrl
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || "後端生成失敗");
+      data.providerLabel = data.provider === "ollama" ? "本機 Ollama" : "雲端後端";
+      return data;
+    }
+
+    // 頁籤切換
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        $(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    // 快速範例
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const ex = EXAMPLES[Number(chip.dataset.example)];
+        $("productName").value = ex.name;
+        $("campaignGoal").value = ex.goal;
+        $("sellingPoints").value = ex.points;
+        $("targetAudience").value = ex.ta;
+        $("brandTone").value = ex.tone;
+      });
+    });
+
+    // 複製
+    async function copyText(text, btn) {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = btn.textContent;
+        btn.textContent = "已複製";
+        setTimeout(() => (btn.textContent = orig), 1400);
+      } catch {
+        setStatus("瀏覽器不允許自動複製，請手動選取文字複製。", true);
+      }
+    }
+
+    document.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", () => copyText($(btn.dataset.copy).value, btn));
+    });
+    $("copyOverviewBtn").addEventListener("click", (e) => copyText($("overviewBox").textContent, e.target));
+    $("copyJsonBtn").addEventListener("click", (e) => copyText($("jsonBox").textContent, e.target));
+
+    // 渲染結果
+    function renderResult(data, statusText) {
+      state.currentResult = data;
+      $("fbText").value = data.formatted.facebook;
+      $("igText").value = data.formatted.instagram;
+      $("igVisual").textContent = data.posts.instagram.visual_suggestion || "尚無建議";
+      $("threadsText").value = data.formatted.threads;
+
+      $("fbStats").textContent = data.stats.facebook;
+      $("igStats").textContent = data.stats.instagram;
+      $("threadsStats").textContent = data.stats.threads;
+
+      $("overviewBox").textContent = data.markdown_export;
+      $("visionBox").textContent = data.image_analysis || "本次未使用商品圖片。";
+      $("jsonBox").textContent = JSON.stringify(data.posts, null, 2);
+
+      $("exportMdBtn").disabled = false;
+      $("exportJsonBtn").disabled = false;
+      $("rewriteBtn").disabled = false;
+      if (statusText) setStatus(statusText, false);
+    }
+
+    function pushHistory(label, data) {
+      state.history.unshift({ label, data });
+      if (state.history.length > 20) state.history.pop();
+      const sel = $("historySelect");
+      sel.innerHTML = state.history
+        .map((item, idx) => `<option value="${idx}">${item.label}</option>`)
+        .join("");
+      sel.value = "0";
+    }
+
+    $("historySelect").addEventListener("change", (e) => {
+      const item = state.history[Number(e.target.value)];
+      if (item) renderResult(item.data, `已載入歷史紀錄：${item.label}`);
+    });
+
+    // 主生成按鈕
+    $("generateBtn").addEventListener("click", async () => {
+      const btn = $("generateBtn");
+      btn.disabled = true;
+      $("rewriteBtn").disabled = true;
+      setStatus('<span class="spinner"></span>正在生成 Facebook、Instagram、Threads 三平台貼文...', false);
+
+      try {
+        const mode = $("engineMode").value;
+        let data;
+        if (mode === "groq_direct") data = await runGroqDirectGenerate();
+        else if (mode === "backend") data = await runBackendGenerate();
+        else data = await runStandaloneGenerate();
+
+        const now = new Date().toTimeString().slice(0, 8);
+        const name = $("productName").value.trim() || "看圖生成商品";
+        const tag = data.image_analysis ? "看圖＋" : "";
+        const label = `[${now}] ${name}（${tag}${$("campaignGoal").value}）`;
+
+        renderResult(
+          data,
+          `生成完成（${data.providerLabel}）· ${data.model} · 耗時 ${data.elapsed_seconds.toFixed(2)} 秒 · JSON 結構驗證通過`
+        );
+        pushHistory(label, data);
+      } catch (err) {
+        setStatus(err.message || "生成發生錯誤", true);
+      } finally {
+        btn.disabled = false;
+        if (state.currentResult) $("rewriteBtn").disabled = false;
+      }
+    });
+
+    // 單平台微調重寫
+    $("rewriteBtn").addEventListener("click", async () => {
+      if (!state.currentResult) return;
+      const btn = $("rewriteBtn");
+      btn.disabled = true;
+      $("generateBtn").disabled = true;
+      const platform = $("rewritePlatform").value;
+      const instruction = $("rewriteInstruction").value;
+      setStatus(`<span class="spinner"></span>正在微調重寫 ${platform.toUpperCase()} 貼文...`, false);
+
+      try {
+        const data = await runStandaloneRewrite(platform, instruction);
+        const now = new Date().toTimeString().slice(0, 8);
+        const name = $("productName").value.trim() || "看圖生成商品";
+        renderResult(
+          data,
+          `已完成 ${platform.toUpperCase()} 微調重寫 · 耗時 ${data.elapsed_seconds.toFixed(2)} 秒 · JSON 結構驗證通過`
+        );
+        pushHistory(`[${now}] ${name}（微調 ${platform.toUpperCase()}）`, data);
+      } catch (err) {
+        setStatus(err.message || "微調失敗", true);
+      } finally {
+        btn.disabled = false;
+        $("generateBtn").disabled = false;
+      }
+    });
+
+    // 匯出下載
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    $("exportMdBtn").addEventListener("click", () => {
+      if (!state.currentResult) return;
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+      triggerDownload(`social_posts_${stamp}.md`, state.currentResult.markdown_export, "text/markdown;charset=utf-8");
+    });
+
+    $("exportJsonBtn").addEventListener("click", () => {
+      if (!state.currentResult) return;
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+      const payload = { ...state.currentResult.posts };
+      if (state.currentResult.image_analysis) payload.image_analysis = state.currentResult.image_analysis;
+      triggerDownload(`social_posts_${stamp}.json`, JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+    });
+
+    // 清除
+    $("clearBtn").addEventListener("click", () => {
+      $("removeImgBtn").click();
+      $("productName").value = "";
+      $("campaignGoal").value = "新品上市";
+      $("sellingPoints").value = "";
+      $("targetAudience").value = "";
+      $("brandTone").value = "";
+      $("fbText").value = "";
+      $("igText").value = "";
+      $("igVisual").textContent = "尚無建議";
+      $("threadsText").value = "";
+      $("fbStats").textContent = "Facebook（故事路線）";
+      $("igStats").textContent = "Instagram（視覺排版 + Hashtag）";
+      $("threadsStats").textContent = "Threads（短篇幽默與建議留言）";
+      $("overviewBox").textContent = "生成後將在此一次預覽三個平台的完整文案。";
+      $("jsonBox").textContent = "{}";
+      $("exportMdBtn").disabled = true;
+      $("exportJsonBtn").disabled = true;
+      $("rewriteBtn").disabled = true;
+      state.currentResult = null;
+      setStatus("已清除表單內容。", false);
+    });
+
+    updateEngineUI();
+  </script>
+</body>
+</html>
